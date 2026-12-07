@@ -52,6 +52,10 @@ all=(read-node read-bun list-node list-bun raw-c vitest-node vitest-bun)
 for task in "${all[@]}"; do run first "$task" executed; done
 for task in "${all[@]}"; do run unchanged "$task" replayed; done
 
+printf 'export const sum = (a, b) => b + a\n' >src/sum.js
+for task in vitest-node vitest-bun; do run "src/sum.js edited" "$task" executed; done
+for task in vitest-node vitest-bun; do run unchanged "$task" replayed; done
+
 printf 'v2\n' >data.txt
 for task in read-node read-bun raw-c; do run "data.txt edited" "$task" executed; done
 for task in read-node read-bun raw-c; do run unchanged "$task" replayed; done
@@ -63,8 +67,6 @@ for task in list-node list-bun raw-c; do run unchanged "$task" replayed; done
 rm dir/a
 for task in list-node list-bun raw-c; do run "dir/a removed" "$task" executed; done
 
-printf 'export const sum = (a, b) => b + a\n' >src/sum.js
-for task in vitest-node vitest-bun; do run "src/sum.js edited" "$task" executed; done
 
 echo >>"$SUMMARY"
 echo "**$failures step(s) failed.**" >>"$SUMMARY"
