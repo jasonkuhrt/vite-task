@@ -6,8 +6,7 @@ set -uo pipefail
 VT="$1"
 HARNESS="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
-LOGS="${LOGS_DIR:-$WORK/.logs}"
-mkdir -p "$LOGS"
+LOGS="$(mktemp -d)"
 SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
 
 cp -R "$HARNESS/fixture/." "$WORK/"
@@ -30,7 +29,7 @@ run() {
   local phase="$1" task="$2" expect="$3"
   step=$((step + 1))
   local log
-  log="$LOGS/$(printf '%02d' "$step")-$phase-$task.log"
+  log="$LOGS/$(printf '%02d' "$step")-${phase//[^a-zA-Z0-9]/_}-$task.log"
   "$VT" run --cache "$task" >"$log" 2>&1
   local code=$?
   local got=executed
